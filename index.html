@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TRUCO BRASIL — REIS DA MESA</title>
+    <meta name="description" content="Jogo de Truco Paulista 3D completo, moderno e imersivo no navegador com inteligência artificial, regras oficiais e identidade brasileira.">
+
+    <link rel="stylesheet" href="./css/style.css">
+
+    <!-- Three.js UMD Universal (Compatível com file:// e http:// em qualquer navegador) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <!-- Container 3D WebGL -->
+    <div id="canvas-container"></div>
+
+    <!-- 1. Tela de Carregamento -->
+    <div id="screen-loading">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <h1>TRUCO BRASIL</h1>
+                <div class="subtitle">👑 REIS DA MESA 👑</div>
+            </div>
+            <div class="loading-bar-container">
+                <div id="loading-bar-fill"></div>
+            </div>
+            <div id="loading-status-text">Preparando a mesa do boteco...</div>
+            <div id="loading-error" class="hidden" style="margin-top: 16px; color: #ff5252; font-size: 0.9rem;">
+                Não foi possível carregar o Three.js pela internet. Verifique sua conexão.
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Menu Principal Cinematográfico -->
+    <div id="screen-menu" class="hidden">
+        <div class="menu-header">
+            <h1 class="game-title">TRUCO BRASIL</h1>
+            <div class="game-subtitle">REIS DA MESA</div>
+        </div>
+
+        <div class="menu-buttons-list">
+            <button class="btn-menu primary" id="btn-menu-jogar">
+                <span>♠</span> Partida Rápida
+            </button>
+            <button class="btn-menu" id="btn-menu-carreira">
+                <span>🏆</span> Modo Carreira
+            </button>
+            <button class="btn-menu" id="btn-menu-custom">
+                <span>🎨</span> Personalização
+            </button>
+            <button class="btn-menu" id="btn-menu-tutorial">
+                <span>📖</span> Como Jogar (Tutorial)
+            </button>
+            <button class="btn-menu" id="btn-menu-stats">
+                <span>📊</span> Estatísticas & Troféus
+            </button>
+            <button class="btn-menu" id="btn-menu-settings">
+                <span>⚙️</span> Configurações
+            </button>
+            <button class="btn-menu" id="btn-menu-credits">
+                <span>ℹ️</span> Créditos
+            </button>
+        </div>
+
+        <div class="menu-footer">
+            <span>Versão 1.0 Oficial</span>
+            <span>Regras Oficiais do Truco Paulista</span>
+        </div>
+    </div>
+
+    <!-- 3. HUD do Jogo em Andamento -->
+    <div id="screen-game" class="hidden">
+        <!-- Barra Superior: Placar e Valor da Mão -->
+        <div class="hud-top-bar">
+            <div class="hud-scoreboard">
+                <div class="score-box">
+                    <div class="score-label">NÓS</div>
+                    <div class="score-num" id="hud-score-nos">0</div>
+                </div>
+                <div class="score-divider">x</div>
+                <div class="score-box">
+                    <div class="score-label">ELES</div>
+                    <div class="score-num" id="hud-score-eles">0</div>
+                </div>
+            </div>
+
+            <div class="hud-center-info">
+                <div id="hud-hand-value">VALE 1 PONTO</div>
+                <div id="hud-round-markers">
+                    <!-- Gerado dinamicamente: 3 bolinhas de melhor de 3 -->
+                </div>
+            </div>
+
+            <button class="btn-menu" id="btn-pause" style="padding: 10px 18px;">
+                ⏸️ Pausa
+            </button>
+        </div>
+
+        <!-- Carta do Vira no Canto Esquerdo -->
+        <div class="hud-vira-box">
+            <div id="hud-vira-card"></div>
+            <div id="hud-manilha-info"></div>
+        </div>
+
+        <!-- Balão de Fala do Personagem (Provocações e Falas) -->
+        <div id="speech-bubble" class="hidden"></div>
+
+        <!-- Indicador de Turno -->
+        <div id="hud-turn-indicator">Carregando...</div>
+
+        <!-- Barra Inferior: Cartas da Mão do Jogador e Botão Truco -->
+        <div class="hud-bottom-bar">
+            <div id="hud-hand-cards"></div>
+            <button id="btn-truco">PEDIR TRUCO!</button>
+        </div>
+    </div>
+
+    <!-- 4. Overlay de Truco Chamado (Dramático) -->
+    <div id="truco-call-overlay" class="hidden">
+        <div id="truco-call-text">TRUUUUCO!</div>
+        <div id="truco-caller-name">Zé Malandro chamou na mesa!</div>
+        <div class="truco-action-btns" id="truco-action-buttons">
+            <button class="btn-action-truco accept" id="btn-truco-accept">ACEITAR</button>
+            <button class="btn-action-truco run" id="btn-truco-run">CORRER</button>
+            <button class="btn-action-truco raise" id="btn-truco-raise">AUMENTAR</button>
+        </div>
+    </div>
+
+    <!-- 5. Modal de Mão de Onze -->
+    <div id="mao-de-onze-modal" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>⚡ MÃO DE ONZE</h2>
+            </div>
+            <div class="modal-body">
+                <div id="mao-de-onze-desc"></div>
+                <div style="display: flex; justify-content: center; gap: 16px; margin-top: 24px;">
+                    <button class="btn-action-truco accept" id="btn-onze-accept">JOGAR (Vale 3)</button>
+                    <button class="btn-action-truco run" id="btn-onze-run">CORRER (Cede 1)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Modal de Modo Carreira -->
+    <div id="modal-career" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>🏆 MODO CARREIRA — REIS DA MESA</h2>
+                <button class="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 20px; color: var(--gold);">Trilhe o caminho desde as mesinhas de boteco até o estrelato nacional da grande final!</p>
+                <div class="career-chapters-list">
+                    <div class="career-card active" data-chapter="0" style="background: rgba(255,213,79,0.08); border: 1px solid var(--gold); border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer;">
+                        <h3 style="color: var(--gold);">Capítulo 1: Boteco do Seu Zé ▶</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Adversários: Zé Malandro & Dona Maria | Recompensa: Baralho Clássico</p>
+                    </div>
+                    <div class="career-card" data-chapter="1" style="background: rgba(255,255,255,0.04); border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer;">
+                        <h3>Capítulo 2: Churrasco de Domingo ▶</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Adversários: Pedrinho & Rafa do Samba | Recompensa: Baralho Canarinho</p>
+                    </div>
+                    <div class="career-card" data-chapter="2" style="background: rgba(255,255,255,0.04); border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer;">
+                        <h3>Capítulo 3: Fazenda do Interior ▶</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Adversários: Seu Antônio & Bia da Silva | Recompensa: Mesa Rústica</p>
+                    </div>
+                    <div class="career-card" data-chapter="3" style="background: rgba(255,255,255,0.04); border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer;">
+                        <h3>Capítulo 4: Torneio da Praça Central ▶</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Adversários: Bia da Silva & Zé Malandro | Recompensa: Baralho Veludo Azul</p>
+                    </div>
+                    <div class="career-card" data-chapter="4" style="background: rgba(255,255,255,0.04); border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer;">
+                        <h3>Capítulo 5: Arena dos Campeões (Final) ▶</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Enfrente o Mestre Zeca e torne-se o Rei da Mesa!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Modal de Tutorial Interativo -->
+    <div id="modal-tutorial" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>📖 REGRAS DO TRUCO PAULISTA</h2>
+                <button class="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3 style="color: var(--gold); margin-bottom: 8px;">1. O Baralho e as Manilhas</h3>
+                <p>O Truco Paulista usa um baralho limpo de 40 cartas (sem 8, 9 e 10). Após distribuir 3 cartas a cada um dos 4 jogadores, uma carta é virada (a <strong>VIRA</strong>).</p>
+                <p>As <strong>MANILHAS</strong> são sempre as 4 cartas do valor imediatamente seguinte ao vira na sequência: <br>
+                <code style="color:var(--gold);">4 ➔ 5 ➔ 6 ➔ 7 ➔ Q ➔ J ➔ K ➔ A ➔ 2 ➔ 3 ➔ 4</code></p>
+
+                <h3 style="color: var(--gold); margin: 16px 0 8px;">2. Força das Manilhas (Naipes)</h3>
+                <p>As manilhas superam qualquer outra carta. Entre elas, a ordem de força é sempre:</p>
+                <ul style="margin-left: 20px; line-height: 1.8;">
+                    <li>♣ <strong>PAUS (Zap / Gato)</strong> — A carta mais forte de todas!</li>
+                    <li>♥ <strong>COPAS (Copeta)</strong> — Segunda mais forte.</li>
+                    <li>♠ <strong>ESPADAS (Espadilha)</strong> — Terceira mais forte.</li>
+                    <li>♦ <strong>OUROS (Pica-fumo)</strong> — Quarta manilha.</li>
+                </ul>
+
+                <h3 style="color: var(--gold); margin: 16px 0 8px;">3. Cartas Normais (Não-Manilhas)</h3>
+                <p>Da mais forte para a mais fraca: <code>3 > 2 > A > K > J > Q > 7 > 6 > 5 > 4</code>.</p>
+
+                <h3 style="color: var(--gold); margin: 16px 0 8px;">4. Melhor de Três e Empates (Canga)</h3>
+                <ul style="margin-left: 20px; line-height: 1.8;">
+                    <li>Se a 1ª rodada empatar: quem vencer a 2ª leva a mão.</li>
+                    <li>Se a 2ª empatar: quem ganhou a 1ª leva a mão.</li>
+                    <li>Se a 3ª empatar: quem ganhou a 1ª leva a mão.</li>
+                    <li>Se todas as três empatarem: a mão fica com o distribuidor inicial (mão).</li>
+                </ul>
+
+                <h3 style="color: var(--gold); margin: 16px 0 8px;">5. Os Aumentos de Pontos</h3>
+                <p>A mão começa valendo <strong>1 ponto</strong>. Pode ser chamada a qualquer momento:</p>
+                <p><code>TRUCO (3 pts) ➔ SEIS (6 pts) ➔ NOVE (9 pts) ➔ DOZE (12 pts)</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. Modal de Estatísticas -->
+    <div id="modal-stats" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>📊 ESTATÍSTICAS DO JOGADOR</h2>
+                <button class="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">PARTIDAS DISPUTADAS</div>
+                        <div style="font-size: 2rem; font-family: 'Russo One'; color: var(--gold);">12</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">TAXA DE VITÓRIA</div>
+                        <div style="font-size: 2rem; font-family: 'Russo One'; color: var(--green-br);">75%</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">TRUCOS GANHOS</div>
+                        <div style="font-size: 2rem; font-family: 'Russo One'; color: var(--gold);">28</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">NÍVEL ATUAL</div>
+                        <div style="font-size: 2rem; font-family: 'Russo One'; color: #40c4ff;">NÍVEL 4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. Modal de Personalização -->
+    <div id="modal-customization" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>🎨 PERSONALIZAÇÃO 3D</h2>
+                <button class="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3 style="color: var(--gold); margin-bottom: 12px;">Estilo do Baralho</h3>
+                <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+                    <button class="btn-menu primary" style="font-size: 0.9rem; padding: 10px 16px;">Azul Real & Ouro</button>
+                    <button class="btn-menu" style="font-size: 0.9rem; padding: 10px 16px;">Verde Boteco</button>
+                    <button class="btn-menu" style="font-size: 0.9rem; padding: 10px 16px;">Rubro Nobre</button>
+                </div>
+
+                <h3 style="color: var(--gold); margin-bottom: 12px;">Madeira da Mesa</h3>
+                <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+                    <button class="btn-menu primary" style="font-size: 0.9rem; padding: 10px 16px;">Mogno Tradicional</button>
+                    <button class="btn-menu" style="font-size: 0.9rem; padding: 10px 16px;">Ipê Rústico</button>
+                    <button class="btn-menu" style="font-size: 0.9rem; padding: 10px 16px;">Carvalho Claro</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. Modal de Configurações -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>⚙️ CONFIGURAÇÕES</h2>
+                <button class="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3 style="color: var(--gold); margin-bottom: 12px;">Áudio & Sons</h3>
+                <div style="margin-bottom: 16px;">
+                    <label style="display:block; margin-bottom: 6px;">Volume Geral: <span id="val-master">80%</span></label>
+                    <input type="range" min="0" max="100" value="80" style="width: 100%;" oninput="document.getElementById('val-master').textContent = this.value + '%'">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display:block; margin-bottom: 6px;">Música Ambiente: <span id="val-music">50%</span></label>
+                    <input type="range" min="0" max="100" value="50" style="width: 100%;" oninput="document.getElementById('val-music').textContent = this.value + '%'">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display:block; margin-bottom: 6px;">Efeitos Sonoros (Batida de Mesa, Cartas): <span id="val-sfx">90%</span></label>
+                    <input type="range" min="0" max="100" value="90" style="width: 100%;" oninput="document.getElementById('val-sfx').textContent = this.value + '%'">
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <label style="display:block; margin-bottom: 6px;">Vozes dos Personagens: <span id="val-voices">100%</span></label>
+                    <input type="range" min="0" max="100" value="100" style="width: 100%;" oninput="document.getElementById('val-voices').textContent = this.value + '%'">
+                </div>
+
+                <h3 style="color: var(--gold); margin-bottom: 12px;">Gráficos & Câmera</h3>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn-menu" style="font-size: 0.9rem; padding: 10px 16px;">Médio</button>
+                    <button class="btn-menu primary" style="font-size: 0.9rem; padding: 10px 16px;">Alto (Sombras Suaves)</button>
+                    <button class="btn-menu" style="font-size: 0.9rem; padding: 10px 16px;">Ultra 60FPS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 11. Modal de Créditos -->
+    <div id="modal-credits" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>ℹ️ CRÉDITOS</h2>
+                <button class="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <h3 style="color: var(--gold); font-family: 'Russo One'; font-size: 1.6rem; margin-bottom: 8px;">TRUCO BRASIL — REIS DA MESA</h3>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">Um tributo à cultura, malandragem e camaradagem do truco brasileiro.</p>
+                <p><strong>Desenvolvimento & Engine 3D:</strong> Three.js WebGL Engine</p>
+                <p><strong>Áudio & Síntese Sonora:</strong> Web Audio API & Web Speech API</p>
+                <p><strong>Regras Oficiais:</strong> Federação Paulista de Truco</p>
+                <p style="margin-top: 24px; color: var(--gold);">© 2026 TRUCO BRASIL. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 12. Modal de Pausa -->
+    <div id="modal-pause" class="modal-backdrop hidden">
+        <div class="modal-container" style="max-width: 400px; text-align: center;">
+            <div class="modal-header">
+                <h2>⏸️ JOGO PAUSADO</h2>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+                <button class="btn-menu primary" id="btn-resume">Continuar Partida</button>
+                <button class="btn-menu" id="btn-quit-to-menu">Voltar ao Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 13. Overlay de Resultado Final (Vitória / Derrota) -->
+    <div id="result-overlay" class="modal-backdrop hidden">
+        <div class="modal-container" style="text-align: center; max-width: 520px;">
+            <div class="modal-body" style="padding: 40px 24px;">
+                <h2 id="result-title" style="font-family: 'Russo One'; font-size: 2.4rem; margin-bottom: 12px;">VITÓRIA!</h2>
+                <p id="result-subtitle" style="font-size: 1.15rem; color: var(--text-main); margin-bottom: 28px;">Sua dupla dominou a mesa e fez 12 pontos!</p>
+                <button class="btn-menu primary" id="btn-play-again" style="margin: 0 auto; justify-content: center;">
+                    🃏 Jogar Novamente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Principal Universal (Funciona direto com duplo clique no arquivo index.html) -->
+    <script src="./js/bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,730 @@
+/*
+ * TRUCO BRASIL — REIS DA MESA
+ * css/style.css — Estilos Modernos, Glassmorphism, Tema Ouro & Brasil
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Russo+One&display=swap');
+
+:root {
+    --gold: #ffd54f;
+    --gold-dark: #b28900;
+    --gold-glow: rgba(255, 213, 79, 0.4);
+    --green-br: #00c853;
+    --red-card: #d32f2f;
+    --blue-dark: #0a0e17;
+    --panel-bg: rgba(14, 18, 28, 0.88);
+    --panel-border: rgba(255, 213, 79, 0.25);
+    --text-main: #f5f5f5;
+    --text-muted: #9e9e9e;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--blue-dark);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-main);
+}
+
+#canvas-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* ========================================================
+   TELA DE CARREGAMENTO (LOADING SCREEN)
+   ======================================================== */
+#screen-loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, #1b2434 0%, #0a0e17 100%);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.6s ease;
+}
+
+.loading-content {
+    text-align: center;
+    max-width: 480px;
+    padding: 20px;
+}
+
+.loading-logo h1 {
+    font-family: 'Russo One', sans-serif;
+    font-size: 3.2rem;
+    letter-spacing: 2px;
+    background: linear-gradient(180deg, #fff 0%, var(--gold) 60%, var(--gold-dark) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 20px rgba(255, 213, 79, 0.3);
+    margin-bottom: 4px;
+}
+
+.loading-logo .subtitle {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+}
+
+.loading-bar-container {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 213, 79, 0.3);
+    margin-bottom: 12px;
+}
+
+#loading-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-br), var(--gold));
+    border-radius: 6px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 12px var(--gold);
+}
+
+#loading-status-text {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+/* ========================================================
+   MENU PRINCIPAL
+   ======================================================== */
+#screen-menu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.menu-header {
+    pointer-events: auto;
+}
+
+.game-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: 3.5rem;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #ffffff 0%, var(--gold) 50%, #c49000 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.8));
+}
+
+.game-subtitle {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 5px;
+    color: var(--gold);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.menu-buttons-list {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 340px;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.btn-menu {
+    position: relative;
+    padding: 14px 28px;
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+    text-align: left;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    color: var(--text-main);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-menu:hover {
+    transform: translateX(10px) scale(1.02);
+    border-color: var(--gold);
+    box-shadow: 0 8px 24px rgba(255, 213, 79, 0.25);
+    background: rgba(26, 34, 52, 0.95);
+    color: var(--gold);
+}
+
+.btn-menu.primary {
+    background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+    border-color: #4caf50;
+    box-shadow: 0 4px 16px rgba(46, 125, 50, 0.4);
+}
+
+.btn-menu.primary:hover {
+    background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+    box-shadow: 0 8px 28px rgba(76, 175, 80, 0.5);
+    color: #fff;
+}
+
+.menu-footer {
+    pointer-events: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* ========================================================
+   HUD DO JOGO EM ANDAMENTO
+   ======================================================== */
+#screen-game {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px;
+}
+
+/* Top bar: Placar & Mão */
+.hud-top-bar {
+    pointer-events: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.hud-scoreboard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    padding: 10px 24px;
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.score-box {
+    text-align: center;
+}
+
+.score-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+}
+
+.score-num {
+    font-family: 'Russo One', sans-serif;
+    font-size: 2.2rem;
+    color: var(--gold);
+}
+
+.score-divider {
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.4rem;
+    color: var(--text-muted);
+}
+
+.hud-center-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+#hud-hand-value {
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, #e65100, #ff9800);
+    padding: 6px 18px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 16px rgba(230, 81, 0, 0.4);
+    animation: pulse 1.8s infinite;
+}
+
+#hud-round-markers {
+    display: flex;
+    gap: 8px;
+}
+
+.round-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.round-dot.pending { background: rgba(255, 255, 255, 0.1); }
+.round-dot.win-nos { background: var(--green-br); border-color: #a5d6a7; box-shadow: 0 0 8px var(--green-br); }
+.round-dot.win-eles { background: var(--red-card); border-color: #ef9a9a; box-shadow: 0 0 8px var(--red-card); }
+.round-dot.tie { background: var(--gold); border-color: #fff9c4; box-shadow: 0 0 8px var(--gold); }
+
+/* Vira Card no canto esquerdo */
+.hud-vira-box {
+    pointer-events: auto;
+    position: absolute;
+    left: 24px;
+    top: 110px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 12px;
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-mini {
+    width: 48px;
+    height: 68px;
+    background: #fff;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    font-family: 'Russo One', sans-serif;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.card-mini .val { font-size: 1.1rem; }
+.card-mini .sym { font-size: 1.2rem; }
+
+.vira-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--gold);
+}
+
+#hud-manilha-info {
+    font-size: 0.8rem;
+    color: var(--text-main);
+    text-align: center;
+    line-height: 1.3;
+}
+
+.manilha-order {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+/* Indicador de turno central */
+#hud-turn-indicator {
+    font-size: 1.2rem;
+    font-weight: 600;
+    background: rgba(14, 18, 28, 0.85);
+    padding: 10px 24px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    align-self: center;
+    margin-bottom: 12px;
+    backdrop-filter: blur(8px);
+}
+
+#hud-turn-indicator.my-turn {
+    border-color: var(--green-br);
+    box-shadow: 0 0 20px rgba(0, 200, 83, 0.4);
+    animation: pulseBorder 1.5s infinite;
+}
+
+/* Bottom Bar: Cartas da Mão e Botão Truco */
+.hud-bottom-bar {
+    pointer-events: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 24px;
+}
+
+#hud-hand-cards {
+    display: flex;
+    gap: 16px;
+}
+
+.hud-card-item {
+    position: relative;
+    width: 108px;
+    height: 155px;
+    background: #ffffff;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+    border: 3px solid #e0e0e0;
+    transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+    transform-origin: bottom center;
+}
+
+.hud-card-item:hover:not(.disabled) {
+    transform: translateY(-28px) scale(1.12) rotate(-2deg);
+    border-color: var(--gold);
+    box-shadow: 0 20px 40px rgba(255, 213, 79, 0.5);
+}
+
+.hud-card-item.is-manilha {
+    border-color: #ffd54f;
+    box-shadow: 0 10px 28px rgba(255, 213, 79, 0.45);
+}
+
+.manilha-ribbon {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #ffd54f, #f57f17);
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+}
+
+.hud-card-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.card-top, .card-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+}
+
+.card-bottom {
+    align-items: flex-end;
+    transform: rotate(180deg);
+}
+
+.hud-card-val {
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.5rem;
+}
+
+.hud-card-sym {
+    font-size: 1.3rem;
+}
+
+.card-center-sym {
+    align-self: center;
+    font-size: 2.8rem;
+}
+
+.btn-play-covered {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(33, 33, 33, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.hud-card-item:hover .btn-play-covered {
+    opacity: 1;
+}
+
+.btn-play-covered:hover {
+    background: #000;
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+/* Botão de Truco Gigante */
+#btn-truco {
+    padding: 20px 36px;
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #d50000 0%, #b71c1c 100%);
+    border: 2px solid #ff5252;
+    border-radius: 16px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(213, 0, 0, 0.5);
+    transition: all 0.2s ease;
+    animation: pulseButton 2s infinite;
+}
+
+#btn-truco:hover:not(:disabled) {
+    transform: scale(1.06);
+    box-shadow: 0 12px 40px rgba(255, 23, 68, 0.7);
+}
+
+#btn-truco:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    animation: none;
+}
+
+/* Balão de Fala dos Personagens */
+#speech-bubble {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(14, 18, 28, 0.95);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 16px 28px;
+    font-size: 1.25rem;
+    color: #fff;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    z-index: 50;
+    text-align: center;
+}
+
+/* ========================================================
+   MODAIS E OVERLAYS DRAMÁTICOS
+   ======================================================== */
+.modal-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 14, 23, 0.75);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto;
+}
+
+.modal-container {
+    width: 90%;
+    max-width: 680px;
+    max-height: 85vh;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 28px;
+    border-bottom: 1px solid rgba(255, 213, 79, 0.15);
+}
+
+.modal-header h2 {
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+}
+
+.btn-close-modal {
+    background: transparent;
+    border: none;
+    font-size: 1.8rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.btn-close-modal:hover {
+    color: #fff;
+}
+
+.modal-body {
+    padding: 28px;
+    overflow-y: auto;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* Overlay Dramático de Truco Chamado */
+#truco-call-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(183, 28, 28, 0.7) 0%, rgba(10, 14, 23, 0.9) 100%);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto;
+}
+
+#truco-call-text {
+    font-family: 'Russo One', sans-serif;
+    font-size: 5rem;
+    letter-spacing: 4px;
+    color: #fff;
+    text-shadow: 0 0 30px #ff1744, 0 8px 30px rgba(0, 0, 0, 0.9);
+    margin-bottom: 10px;
+}
+
+#truco-caller-name {
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin-bottom: 30px;
+}
+
+.truco-action-btns {
+    display: flex;
+    gap: 16px;
+}
+
+.btn-action-truco {
+    padding: 16px 36px;
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.2rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.btn-action-truco:hover { transform: scale(1.08); }
+.btn-action-truco.accept { background: var(--green-br); color: #fff; box-shadow: 0 4px 20px rgba(0, 200, 83, 0.5); }
+.btn-action-truco.run { background: #d32f2f; color: #fff; box-shadow: 0 4px 20px rgba(211, 47, 47, 0.5); }
+.btn-action-truco.raise { background: #ff9800; color: #fff; box-shadow: 0 4px 20px rgba(255, 152, 0, 0.5); }
+
+/* Mão de Onze Modal */
+#mao-de-onze-modal .modal-container {
+    max-width: 500px;
+    text-align: center;
+}
+
+/* Toast Container */
+#toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: rgba(14, 18, 28, 0.95);
+    border-left: 4px solid var(--gold);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    animation: slideInRight 0.3s ease;
+}
+
+.toast.toast-success { border-color: var(--green-br); }
+.toast.toast-error { border-color: var(--red-card); }
+.toast.toast-warning { border-color: #ff9800; }
+
+/* Helpers */
+.hidden { display: none !important; }
+.gold-text { color: var(--gold); }
+.gold-glow { color: var(--gold); text-shadow: 0 0 20px var(--gold); }
+.red-glow { color: var(--red-card); text-shadow: 0 0 20px var(--red-card); }
+
+/* Animações Keyframes */
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+@keyframes pulseButton {
+    0%, 100% { box-shadow: 0 8px 30px rgba(213, 0, 0, 0.5); }
+    50% { box-shadow: 0 12px 45px rgba(255, 23, 68, 0.85); }
+}
+
+@keyframes trucoShake {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    10%, 30%, 50%, 70%, 90% { transform: translate(-4px, 3px) scale(1.02); }
+    20%, 40%, 60%, 80% { transform: translate(4px, -3px) scale(1.02); }
+}
+
+.truco-shake {
+    animation: trucoShake 0.6s ease;
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsividade Mobile */
+@media (max-width: 768px) {
+    .game-title { font-size: 2.4rem; }
+    #screen-game { padding: 12px; }
+    .hud-card-item { width: 70px; height: 105px; }
+    #btn-truco { padding: 14px 22px; font-size: 1.1rem; }
+    #truco-call-text { font-size: 3.2rem; }
+}
